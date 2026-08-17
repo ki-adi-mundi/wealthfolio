@@ -254,6 +254,7 @@ interface TooltipProps {
       symbol: string;
       name?: string;
       gain: number;
+      allocation?: number;
       asOfDate?: string;
     };
   }[];
@@ -269,6 +270,7 @@ const CompositionTooltip = ({ active, payload, settings }: TooltipProps) => {
     const data = payload[0].payload;
     const value = payload[0].value;
     const gain = data.gain || 0;
+    const allocation = data.allocation ?? 0;
     const isPositive = gain >= 0;
 
     return (
@@ -312,6 +314,12 @@ const CompositionTooltip = ({ active, payload, settings }: TooltipProps) => {
                 {formatPercent(gain)}
                 <span className="text-xs">{isPositive ? "↗" : "↘"}</span>
               </span>
+            </div>
+
+            {/* Allocation */}
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground text-sm">{t("holdings:allocation")}</span>
+              <span className="text-sm font-semibold">{formatPercent(allocation)}</span>
             </div>
           </div>
         </CardContent>
