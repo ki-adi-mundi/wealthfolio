@@ -138,6 +138,7 @@ interface CustomizedContentProps {
   symbol?: string;
   name?: TreemapNode["name"];
   gain?: number;
+  allocation?: number;
   displayMode?: DisplayMode;
   returnType?: ReturnType;
   isDark?: boolean;
@@ -153,6 +154,7 @@ const CustomizedContent: FC<CustomizedContentProps> = ({
   symbol,
   name,
   gain = 0,
+  allocation = 0,
   displayMode = "symbol",
   returnType = "daily",
   isDark = false,
@@ -217,6 +219,22 @@ const CustomizedContent: FC<CustomizedContentProps> = ({
           >
             {gain > 0 ? "+" + formatPercent(gain) : formatPercent(gain)}
           </text>
+          {/* Allocation (context-aware portfolio weight) — always shown, on tiles with room. */}
+          {Math.min(width, height) >= 56 ? (
+            <text
+              x={x + width / 2}
+              y={y + height / 2 + fontSize + fontSize2 + 2}
+              textAnchor="middle"
+              fill={textColor}
+              className="font-thin"
+              style={{
+                fontSize: fontSize2,
+                opacity: 0.7,
+              }}
+            >
+              {formatPercent(allocation)}
+            </text>
+          ) : null}
         </>
       ) : null}
     </g>
@@ -340,6 +358,7 @@ export function PortfolioComposition({ holdings, isLoading }: PortfolioCompositi
           name: holding.instrument?.name, // Use symbol for the treemap node name/link
           marketValueConverted: marketValue,
           gain,
+          weight: holding.weight ?? 0,
           asOfDate: holding.asOfDate,
         };
       })
@@ -348,7 +367,22 @@ export function PortfolioComposition({ holdings, isLoading }: PortfolioCompositi
     // Sort by market value after processing all holdings
     processedData.sort((a, b) => b.marketValueConverted - a.marketValueConverted);
 
-    return processedData;
+    // Allocation shown on each tile: the context-aware portfolio weight (matches the holdings
+    // table column and the ticker "% of my portfolio"). Fall back to each tile's share of the
+    // visible market value when the backend weight is missing.
+    const totalMarketValue = processedData.reduce(
+      (sum, item) => sum + item.marketValueConverted,
+      0,
+    );
+    return processedData.map((item) => ({
+      ...item,
+      allocation:
+        item.weight > 0
+          ? item.weight
+          : totalMarketValue > 0
+            ? item.marketValueConverted / totalMarketValue
+            : 0,
+    }));
   }, [holdings, returnType]);
 
   if (isLoading) {
