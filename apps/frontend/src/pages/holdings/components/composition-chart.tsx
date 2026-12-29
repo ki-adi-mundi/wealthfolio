@@ -98,12 +98,16 @@ interface CustomizedContentProps {
   symbol?: string;
   name?: TreemapNode["name"];
   gain?: number | null;
+  allocation?: number | null;
   displayMode?: DisplayMode;
   returnType?: ReturnType;
   palette?: TreemapPalette;
 }
 
-const CustomizedContent: FC<CustomizedContentProps> = ({
+/** Smallest tile side, in pixels, with room for the allocation under the return. */
+const MIN_ALLOCATION_TILE_SIDE = 56;
+
+export const CustomizedContent: FC<CustomizedContentProps> = ({
   depth = 0,
   x = 0,
   y = 0,
@@ -113,6 +117,7 @@ const CustomizedContent: FC<CustomizedContentProps> = ({
   symbol,
   name,
   gain,
+  allocation,
   displayMode = "symbol",
   returnType = "daily",
   palette = fallbackPalette,
@@ -182,6 +187,21 @@ const CustomizedContent: FC<CustomizedContentProps> = ({
           >
             {gain == null ? "—" : formatting.formatPercent(gain, { signDisplay: "exceptZero" })}
           </text>
+
+          {allocation != null && Math.min(width, height) >= MIN_ALLOCATION_TILE_SIDE ? (
+            <text
+              x={x + width / 2}
+              y={y + height / 2 + fontSize + fontSize2 + 2}
+              textAnchor="middle"
+              fill={textColor}
+              style={{
+                fontSize: fontSize2,
+                opacity: 0.7,
+              }}
+            >
+              {formatting.formatPercent(allocation)}
+            </text>
+          ) : null}
         </>
       ) : null}
     </g>
@@ -201,6 +221,7 @@ interface TooltipProps {
       symbol: string;
       name?: string;
       gain: number | null;
+      allocation?: number | null;
       asOfDate?: string;
     };
   }[];
@@ -210,7 +231,7 @@ interface TooltipProps {
   };
 }
 
-const CompositionTooltip = ({ active, payload, settings }: TooltipProps) => {
+export const CompositionTooltip = ({ active, payload, settings }: TooltipProps) => {
   const numberFormatting = useNumberFormatting();
   const dateFormatting = useDateFormatting();
   const { isBalanceHidden } = useBalancePrivacy();
@@ -268,6 +289,14 @@ const CompositionTooltip = ({ active, payload, settings }: TooltipProps) => {
                 {gain != null && <span className="text-xs">{isPositive ? "↗" : "↘"}</span>}
               </span>
             </div>
+
+            {/* Allocation */}
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground text-sm">{t("holdings:allocation")}</span>
+              <span className="text-sm font-semibold">
+                {data.allocation == null ? "—" : numberFormatting.formatPercent(data.allocation)}
+              </span>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -317,6 +346,8 @@ export function PortfolioComposition({ holdings, isLoading }: PortfolioCompositi
           name: holding.instrument?.name, // Use symbol for the treemap node name/link
           marketValueConverted: marketValue,
           gain,
+          // Share of the account scope including cash, as in the holdings table's Weight column.
+          allocation: holding.weight,
           asOfDate: holding.asOfDate,
         };
       })
