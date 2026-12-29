@@ -66,6 +66,7 @@ import { toast } from "sonner";
 import { AlternativeAssetContent, useAlternativeAssetActions } from "./alternative-asset-content";
 import { AssetSnapshotHistory, useHasManualSnapshots } from "./asset-account-holdings";
 import { resolveContractMultiplier } from "./asset-contract-multiplier";
+import { AssetNotes } from "./asset-notes";
 import { getAssetProfileHolding } from "./asset-profile-holding";
 import AssetDetailCard from "./asset-detail-card";
 import { AssetEditSheet } from "./asset-edit-sheet";
@@ -944,9 +945,10 @@ export const AssetProfilePage = () => {
         )}
 
         {/* Notes section */}
-        <p className="text-muted-foreground text-sm">
-          {assetProfile?.notes || holding?.instrument?.notes || t("asset:profile.no_notes")}
-        </p>
+        <AssetNotes
+          notes={assetProfile?.notes || holding?.instrument?.notes}
+          emptyText={t("asset:profile.no_notes")}
+        />
       </div>
     );
 
@@ -1234,9 +1236,7 @@ export const AssetProfilePage = () => {
               </div>
 
               {/* Notes section */}
-              <p className="text-muted-foreground text-sm">
-                {assetProfile?.notes || t("asset:profile.no_notes")}
-              </p>
+              <AssetNotes notes={assetProfile?.notes} emptyText={t("asset:profile.no_notes")} />
             </div>
           )}
           {fxActiveTab === "quotes" && (

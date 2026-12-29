@@ -53,6 +53,7 @@ import {
   invalidateAlternativeAssetQueries,
   useAlternativeAssetMutations,
 } from "./alternative-assets/hooks/use-alternative-asset-mutations";
+import { AssetNotes } from "./asset-notes";
 import { useQuoteMutations } from "./hooks/use-quote-mutations";
 import { LinkedLiabilitiesSection } from "./linked-liabilities-card";
 import type { LoanSetup } from "@/adapters/shared/alternative-assets";
@@ -341,9 +342,10 @@ export const AlternativeAssetContent: React.FC<AlternativeAssetContentProps> = (
           </div>
 
           {/* Notes */}
-          <p className="text-muted-foreground text-sm">
-            {holding.notes || assetProfile?.notes || t("asset:altContent.no_notes")}
-          </p>
+          <AssetNotes
+            notes={holding.notes || assetProfile?.notes}
+            emptyText={t("asset:altContent.no_notes")}
+          />
         </div>
       </div>
     );
